@@ -1,0 +1,28 @@
+{
+  "realm": "it610-project",
+  "enabled": true,
+  "registrationAllowed": false,
+  "passwordPolicy": "length(12) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername",
+  "roles": {
+    "realm": [
+      {
+        "name": "employee",
+        "description": "Standard employee access"
+      },
+      {
+        "name": "manager",
+        "description": "Manager access for the sample organization"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "Employees",
+      "realmRoles": ["employee"]
+    },
+    {
+      "name": "Managers",
+      "realmRoles": ["employee", "manager"]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+backups/
+.env
+.env.*
+.git/
+*.tar
+*.tar.gz
+*.dump
+*.log
