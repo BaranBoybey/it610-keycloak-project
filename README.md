@@ -6,11 +6,11 @@
 
 I built a containerized Identity and Access Management (IAM) server for a small organization or controlled technology lab. Keycloak provides centralized management of accounts, groups, roles, password policies, and multifactor authentication (MFA). The project also demonstrates server administration through Docker image creation, persistent storage, log inspection, backup, and recovery.
 
-The midterm implementation runs Keycloak in one container with its embedded development database. I also implemented an extension using Docker Compose with Keycloak and PostgreSQL in separate containers. These are independent deployments: the Compose version was initialized from a public configuration template, and its demonstration accounts were created separately. It does not automatically use the original deployment's accounts or database.
+The midterm implementation runs Keycloak in one container with its embedded development database. I implemented the final deployment using Docker Compose with Keycloak and PostgreSQL in separate containers. These are independent deployments: the Compose version was initialized from a public configuration template, and its demonstration accounts were created separately. It does not automatically use the original deployment's accounts or database.
 
 ## Architecture and configuration
 
-| Component | Single-container midterm | Compose extension |
+| Component | Single-container midterm | Compose final deployment |
 |---|---|---|
 | Keycloak | Custom image based on `quay.io/keycloak/keycloak:26.8.0` | Built from the same Dockerfile |
 | Database | Embedded H2 development database | `postgres:17` in a separate service |
@@ -70,7 +70,7 @@ The public realm template deliberately excludes users, password hashes, and OTP 
 
 Prerequisites: Docker Desktop using Linux containers, Docker Compose, and Git Bash on Windows (or a compatible Bash shell). Start Docker Desktop before running commands from the project directory.
 
-### Compose extension
+### Compose final deployment
 
 For a **new installation**, copy the example and replace both placeholders with different, strong passwords:
 
@@ -229,7 +229,7 @@ Backups contain sensitive account data, password hashes, and authenticator secre
 | Original full-volume backup and isolated restore | Successful; administrator access verified |
 | Compose PostgreSQL readiness and Keycloak connection | Successful |
 | Compose container removal and recreation | Successful; Bob login and MFA preserved |
-| PostgreSQL backup and restore | Not yet tested |
+| PostgreSQL backup and restore | Successful; isolated database restoration verified on December 9, 2026 |
 
 ## Troubleshooting and maintenance
 
@@ -244,11 +244,11 @@ Backups contain sensitive account data, password hashes, and authenticator secre
 
 Updates should be planned and tested. Before changing the Keycloak image tag, take a current backup, review version-specific upgrade guidance, and test against a separate recovery deployment. Rebuild and recreate the intended deployment only after successful validation. PostgreSQL major-version upgrades require a database migration plan; changing its image tag alone is not a safe upgrade procedure. The `postgres:17` tag fixes the major version but can receive newer minor releases.
 
-## Limitations and remaining work
+## Limitations
 
 Both deployments use `start-dev` and local HTTP for coursework. A production deployment would need production-mode configuration, HTTPS, appropriate hostnames, stronger secret management, monitoring, and a tested operational recovery plan. Docker containers share the host kernel; they are not full virtual machines.
 
-The Compose extension demonstrates database separation and persistence. PostgreSQL backup/restore testing remains future work. No separate protected client application, external Microsoft identity federation, automated MFA policy for every administrator, or production availability claim is included in this project.
+The Compose final deployment demonstrates database separation and persistence. PostgreSQL backup and isolated database restoration were successfully tested on December 9, 2026. Both realms, all three user accounts, and the expected password and OTP credential records were recovered. Interactive authentication against the restored database was not retested. No separate protected client application, external Microsoft identity federation, automated MFA policy for every administrator, or production availability claim is included in this project.
 
 ## References and AI assistance
 
@@ -259,4 +259,36 @@ The Compose extension demonstrates database separation and persistence. PostgreS
 - [Docker Compose startup order](https://docs.docker.com/compose/how-tos/startup-order/)
 - [Docker volumes](https://docs.docker.com/engine/storage/volumes/)
 
-I used OpenAI ChatGPT/Codex to assist with configuration guidance, troubleshooting, explanations, and preparation of this documentation during October 2026. I performed the configuration and validation on my local computer. The validation table distinguishes completed tests from work that remains untested. AI assistance is disclosed in accordance with the course requirement; official documentation is linked above as technical reference material.
+I used OpenAI ChatGPT/Codex to assist with configuration guidance, troubleshooting, explanations, and preparation of this documentation during October and December 2026. I performed the configuration and validation on my local computer. The validation table distinguishes completed tests from work that remains untested. AI assistance is disclosed in accordance with the course requirement; official documentation is linked above as technical reference material.
+
+## Final project documentation
+
+The final Docker Compose deployment is supported by the following guides:
+
+- [Getting-started guide](docs/getting-started.md)
+- [Administrator guide](docs/administrator-guide.md)
+- [Maintenance checklist](docs/maintenance-checklist.md)
+- [Backup and recovery guide](docs/backup-and-recovery.md)
+- [Validation results](docs/validation-results.md)
+
+## Final validation - December 9, 2026
+
+The existing Docker Compose deployment was restarted successfully.
+PostgreSQL reported healthy status, and the Keycloak OpenID
+configuration endpoint returned HTTP 200.
+
+A PostgreSQL custom-format backup was created using pg_dump.
+The backup was approximately 251 KiB and contained 536 archive
+entries. Both backup and restoration completed with exit code 0.
+
+Restoration was performed in a separate, network-isolated
+PostgreSQL 17 container. SQL queries confirmed recovery of both
+realms, all three user accounts, and five credential records.
+
+The temporary recovery container and its anonymous volume were
+removed after verification. The original deployment remained
+operational, and the sensitive backup was excluded from Git.
+
+Interactive login and MFA were previously tested in October.
+December validation confirmed service availability and database
+recovery, but did not repeat interactive authentication tests.
